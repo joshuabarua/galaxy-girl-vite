@@ -9,11 +9,16 @@ import 'yet-another-react-lightbox/plugins/thumbnails.css';
 const Preview = ({ data, index, isActive, onClose }) => {
   const previewRef = useRef(null);
   const [visibleCount, setVisibleCount] = useState(20);
+  // Photos only load once the gallery is first opened, then stay mounted so
+  // they remain visible during the close fade and reopen instantly.
+  const [hasOpened, setHasOpened] = useState(false);
+  const photos = isActive || hasOpened ? data.images : [];
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
 
   useEffect(() => {
     if (isActive) {
+      setHasOpened(true);
       const initial = typeof window !== 'undefined' && window.innerWidth >= 1024 ? 40 : 20;
       setVisibleCount(initial);
       previewRef.current?.scrollTo(0, 0);
@@ -64,7 +69,7 @@ const Preview = ({ data, index, isActive, onClose }) => {
           </h2>
         </div>
         <div className="preview__item-grid">
-          {data.images.slice(0, visibleCount).map((img, idx) => {
+          {photos.slice(0, visibleCount).map((img, idx) => {
             const url = img.src
               || (img.imagekitPath ? getImageKitUrl(img.imagekitPath, { width: 1000, crop: 'maintain_ratio' }) : null)
               || '';
@@ -90,7 +95,7 @@ const Preview = ({ data, index, isActive, onClose }) => {
             );
           })}
         </div>
-        {data.images.length > visibleCount && (
+        {photos.length > visibleCount && (
           <button
             type="button"
             className="preview__load-more"
