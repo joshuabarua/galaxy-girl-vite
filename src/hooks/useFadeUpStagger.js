@@ -29,5 +29,6 @@ export const useFadeUpStagger = (selector = '.fade-up-item', options = {}) => {
     }, delay);
 
     return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- compare options by value, not identity
   }, [selector, JSON.stringify(options)]);
 };

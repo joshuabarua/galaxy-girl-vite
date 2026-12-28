@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import {useState} from 'react';
 const useFormData = () => {
 	const [formData, setFormData] = useState({
 		from_name: '',

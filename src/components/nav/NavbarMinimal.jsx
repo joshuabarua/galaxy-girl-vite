@@ -1,7 +1,9 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useLocation } from "react-router-dom";
 import DelayedLink from "../DelayedLink/DelayedLink";
 import { UI_TUNING } from "../../config/uiTuning";
+
+const HERO_NAV_REVEAL_DELAY_MS = UI_TUNING.home.navRevealDelayMs;
 
 const NavbarMinimal = () => {
 	const location = useLocation();
@@ -17,7 +19,6 @@ const NavbarMinimal = () => {
 	const autoHideDelay = onHome
 		? UI_TUNING.home.navAutoHideDelayMs
 		: UI_TUNING.navbar.defaultAutoHideDelayMs;
-	const HERO_NAV_REVEAL_DELAY_MS = UI_TUNING.home.navRevealDelayMs;
 
 	const showNavbar = useCallback(() => {
 		if (onHome && !homeNavReady) return;

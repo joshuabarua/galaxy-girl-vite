@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useRef } from "react";
 import resumeData from "./resumeData.json";
 import { useFadeUpStagger } from "../../hooks/useFadeUpStagger";
 

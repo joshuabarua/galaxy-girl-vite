@@ -18,7 +18,6 @@ import importedImg16 from "../../../assets/images/portfolio/Wedding/300H/4.jpg";
 import importedImg17 from "../../../assets/images/portfolio/Period/1.jpg";
 import importedImg18 from "../../../assets/images/portfolio/Period/3.jpg";
 import importedImg19 from "../../../assets/images/portfolio/beautyEditorial/More/Original/28.jpg";
-import importedImg20 from "../../../assets/images/portfolio/bodypaint/300H/6.jpg";
 import importedImg21 from "../../../assets/images/portfolio/Theatrical/300H/5.jpg";
 import importedImg22 from "../../../assets/images/portfolio/beautyEditorial/More/Original/22.jpg";
 import importedImg23 from "../../../assets/images/portfolio/beautyEditorial/More/Original/25.jpg";
@@ -102,7 +101,6 @@ import importedImg100 from "../../../assets/images/portfolio/beautyEditorial/Mor
 import importedImg101 from "../../../assets/images/portfolio/SFX_makeup/300H/10.jpg";
 import importedImg102 from "../../../assets/images/portfolio/Theatrical/1.jpg";
 import importedImg103 from "../../../assets/images/portfolio/beautyEditorial/More/300H/35.jpg";
-import importedImg104 from "../../../assets/images/portfolio/bodypaint/1200H/5.jpg";
 import importedImg105 from "../../../assets/images/portfolio/beautyEditorial/200W/4_200.jpg";
 import importedImg106 from "../../../assets/images/portfolio/SFX_makeup/7.jpg";
 import importedImg107 from "../../../assets/images/portfolio/SFX_makeup/2.jpg";
@@ -133,7 +131,6 @@ import importedImg131 from "../../../assets/images/portfolio/beautyEditorial/160
 import importedImg132 from "../../../assets/images/portfolio/beautyEditorial/More/Original/18.jpg";
 import importedImg133 from "../../../assets/images/portfolio/beautyEditorial/More/Original/30.jpg";
 import importedImg134 from "../../../assets/images/portfolio/SFX_makeup/9.jpg";
-import importedImg135 from "../../../assets/images/portfolio/bodypaint/1200H/6.jpg";
 import importedImg136 from "../../../assets/images/portfolio/OnSite/4.jpg";
 import importedImg137 from "../../../assets/images/portfolio/OnSite/2.jpg";
 import importedImg138 from "../../../assets/images/portfolio/beautyEditorial/1600W/15_1600.jpg";
@@ -146,7 +143,6 @@ import importedImg144 from "../../../assets/images/portfolio/SFX_makeup/300H/5.j
 import importedImg145 from "../../../assets/images/portfolio/SFX_makeup/300H/6.jpg";
 import importedImg146 from "../../../assets/images/portfolio/bodypaint/300H/3.jpg";
 import importedImg147 from "../../../assets/images/portfolio/OnSite/3.jpg";
-import importedImg148 from "../../../assets/images/portfolio/bodypaint/300H/5.jpg";
 import importedImg149 from "../../../assets/images/portfolio/beautyEditorial/200W/6_200.jpg";
 import importedImg150 from "../../../assets/images/portfolio/beautyEditorial/More/300H/18.jpg";
 import importedImg151 from "../../../assets/images/portfolio/SFX_makeup/13.jpg";

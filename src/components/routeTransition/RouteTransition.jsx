@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { forceScrollTop } from "../../utils/forceScrollTop";
 
@@ -74,6 +74,7 @@ const RouteTransition = ({
 
 		timeoutRef.current = setTimeout(reveal, fadeFromDuration);
 		return () => clearTimeout(timeoutRef.current);
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- initial load only; later route changes are handled below
 	}, [fadeFromDuration]);
 
 	// Defensive cleanup on every route change so scroll never stays locked

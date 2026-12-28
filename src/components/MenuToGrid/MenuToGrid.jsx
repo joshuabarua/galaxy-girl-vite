@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useScrollLock } from "../../hooks/useScrollLock";
 import { slugify } from "../../utils/slugify";
 import Preview from "./Preview";

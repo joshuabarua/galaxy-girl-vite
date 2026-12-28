@@ -61,5 +61,6 @@ export const useGrained = (elementId, options = {}) => {
       // Cleanup grain when component unmounts
       cleanup();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- compare options by value, not identity
   }, [elementId, JSON.stringify(options)]);
 };
