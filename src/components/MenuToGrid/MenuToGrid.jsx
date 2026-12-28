@@ -1,8 +1,6 @@
-import React, { useEffect, useRef, useState, useMemo } from "react";
-import { gsap } from "gsap";
-import { ScrollToPlugin } from "gsap/ScrollToPlugin";
+import React, { useCallback, useMemo, useRef, useState } from "react";
+import { useScrollLock } from "../../hooks/useScrollLock";
 import { slugify } from "../../utils/slugify";
-import { Row } from "./Row";
 import Preview from "./Preview";
 import {
 	ROW_PREVIEW_COUNT,
@@ -12,8 +10,6 @@ import {
 import { useLivePhotoCounts } from "./useLivePhotoCounts";
 import { useCenteredRowIndex } from "./useCenteredRowIndex";
 import "./MenuToGrid.css";
-
-gsap.registerPlugin(ScrollToPlugin);
 
 const combineClasses = (...classes) => classes.filter(Boolean).join(" ");
 
@@ -31,202 +27,22 @@ const MenuToGrid = ({
 		[galleries],
 	);
 
-	const [previewVisible, setPreviewVisible] = useState(false);
-	const [activeGalleryIndex, setActiveGalleryIndex] = useState(-1);
-	const scrollLockYRef = useRef(0);
+	// The only animation state: which gallery is open (-1 = none). Every
+	// transition is driven by the classes derived from it, in MenuToGrid.css.
+	const [activeIndex, setActiveIndex] = useState(-1);
+	const isOpen = activeIndex !== -1;
 
 	const rowRefs = useRef([]);
-	const rowsArrRef = useRef([]);
-	const previewRefs = useRef([]);
 	const centeredRowIndex = useCenteredRowIndex(items, rowRefs);
 	const { livePhotoCounts, countLoading } = useLivePhotoCounts(items);
+	useScrollLock(isOpen);
 
-	const lockPageScroll = () => {
-		if (typeof window === "undefined") return;
-		scrollLockYRef.current = window.scrollY || window.pageYOffset || 0;
-		document.documentElement.classList.add("oh");
-		document.body.classList.add("oh");
-		document.body.classList.add("gallery-open");
-		document.documentElement.style.overflow = "hidden";
-		document.body.style.overflow = "hidden";
-		document.documentElement.style.height = "100vh";
-		document.body.style.height = "100vh";
-		document.documentElement.style.overscrollBehavior = "none";
-		document.body.style.overscrollBehavior = "none";
-	};
-
-	const unlockPageScroll = () => {
-		if (typeof window === "undefined") return;
-		const savedY = scrollLockYRef.current;
-		document.documentElement.classList.remove("oh");
-		document.body.classList.remove("oh");
-		document.body.classList.remove("gallery-open");
-		document.documentElement.style.overflow = "";
-		document.body.style.overflow = "";
-		document.documentElement.style.height = "";
-		document.body.style.height = "";
-		document.documentElement.style.overscrollBehavior = "";
-		document.body.style.overscrollBehavior = "";
-		requestAnimationFrame(() => window.scrollTo(0, savedY));
-	};
-
-	useEffect(() => {
-		return () => {
-			unlockPageScroll();
-			document.querySelector(".preview")?.classList.remove("preview--active");
-			document.querySelector(".preview__close")?.classList.remove("preview__close--show");
-		};
-	}, []);
-
-	useEffect(() => {
-		initializeMenuToGrid();
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [items]);
-
-
-	useEffect(() => {
-		if (previewVisible) return;
-		if (typeof window === "undefined") return;
-		const isTouchLike = window.matchMedia("(hover: none), (pointer: coarse)").matches;
-		if (!isTouchLike) return;
-
-		rowsArrRef.current.forEach((row, index) => {
-			if (!row) return;
-			if (index === centeredRowIndex) {
-				row.hoverIn();
-			} else {
-				row.hoverOut();
-			}
-		});
-	}, [centeredRowIndex, previewVisible]);
-
-	const initializeMenuToGrid = () => {
-		const tryInitialize = (attempts = 0) => {
-			const allRefsReady =
-				rowRefs.current.length > 0 &&
-				rowRefs.current.every((ref) => ref !== null);
-
-			if (!allRefsReady && attempts < 10) {
-				setTimeout(() => tryInitialize(attempts + 1), 100);
-				return;
-			}
-
-			const rowsArr = [];
-			rowRefs.current.forEach((rowEl) => {
-				if (rowEl) {
-					rowsArr.push(new Row(rowEl));
-				}
-			});
-
-			rowsArrRef.current = rowsArr;
-		};
-
-		setTimeout(() => tryInitialize(), 100);
-	};
-
-	const handleMouseEnter = (index) => {
-		const row = rowsArrRef.current[index];
-		row?.hoverIn();
-	};
-
-	const handleMouseLeave = (index) => {
-		if (previewVisible) return;
-		const row = rowsArrRef.current[index];
-		row?.hoverOut();
-	};
-
-	const handleRowClick = (e, gallery, index) => {
+	const handleOpen = (e, index) => {
 		e.preventDefault();
-		if (previewVisible) return;
-
-		const row = rowsArrRef.current[index];
-		const preview = previewRefs.current[index];
-		if (!row || !preview) return;
-
-		setActiveGalleryIndex(index);
-		setPreviewVisible(true);
-
-		lockPageScroll();
-		const previewOverlay = document.querySelector(".preview");
-		preview.DOM.el?.scrollTo?.(0, 0);
-		if (previewOverlay) {
-			gsap.killTweensOf(previewOverlay);
-			gsap.set(previewOverlay, { opacity: 0 });
-			previewOverlay.classList.add("preview--active");
-			gsap.to(previewOverlay, { opacity: 1, duration: 0.18, ease: "power1.out" });
-		}
-		document.querySelector(".preview__close")?.classList.add("preview__close--show");
-
-		if (row.mouseenterTimeline) {
-			row.mouseenterTimeline.progress(1, false);
-		}
-
-		gsap.killTweensOf([preview.DOM.title, ...preview.DOM.images, ".preview__close"]);
-
-		if (preview.DOM.title) {
-			gsap.fromTo(
-				preview.DOM.title,
-				{ opacity: 0, y: 22 },
-				{ opacity: 1, y: 0, duration: 0.34, ease: "power2.out" },
-			);
-		}
-
-		gsap.fromTo(
-			preview.DOM.images,
-			{ opacity: 0, y: 28 },
-			{ opacity: 1, y: 0, duration: 0.42, ease: "power3.out", stagger: 0.012 },
-		);
-
-		gsap.to(".preview__close", { opacity: 1, duration: 0.25, ease: "power1.out" });
-
+		if (!isOpen) setActiveIndex(index);
 	};
 
-	const handleClose = () => {
-		if (activeGalleryIndex === -1) return;
-		const preview = previewRefs.current[activeGalleryIndex];
-		if (!preview) return;
-		const previewOverlay = document.querySelector(".preview");
-
-		// Only preview images need to be animated out (row images are already
-		// back in their row containers after the Flip completed)
-		const previewImages = preview.DOM.images || [];
-
-		gsap.timeline({
-			onComplete: () => {
-				unlockPageScroll();
-				if (previewOverlay) {
-					previewOverlay.classList.remove("preview--active");
-					gsap.set(previewOverlay, { clearProps: "opacity" });
-				}
-				gsap.set(previewImages, { clearProps: "all" });
-				setPreviewVisible(false);
-				setActiveGalleryIndex(-1);
-			},
-		})
-			.to(previewOverlay, { opacity: 0, duration: 0.16, ease: "power1.in" }, 0)
-			.to(previewImages, {
-				opacity: 0,
-				y: 10,
-				duration: 0.24,
-				ease: "power1.in",
-				stagger: 0.008,
-			}, 0)
-			.to(
-				preview.DOM.title,
-				{
-					opacity: 0,
-					y: 12,
-					duration: 0.2,
-					ease: "power1.in",
-				},
-				0,
-			)
-			.to(".preview__close", { opacity: 0, duration: 0.18, ease: "power1.in" }, 0);
-
-		document
-			.querySelector(".preview__close")
-			?.classList.remove("preview__close--show");
-	};
+	const handleClose = useCallback(() => setActiveIndex(-1), []);
 
 	if (!items.length) return null;
 
@@ -255,24 +71,16 @@ const MenuToGrid = ({
 							className={combineClasses(
 								"row",
 								centeredRowIndex === index && "row--centered",
+								activeIndex === index && "row--active",
 							)}
 							data-row-index={index}
 							ref={(el) => (rowRefs.current[index] = el)}
 							role="button"
 							tabIndex={0}
 							aria-label={`Open ${gallery?.name ?? "portfolio"} album, ${imageCountLabel}`}
-							onClick={(e) => handleRowClick(e, gallery, index)}
+							onClick={(e) => handleOpen(e, index)}
 							onKeyDown={(e) => {
-								if (e.key === "Enter" || e.key === " ")
-									handleRowClick(e, gallery, index);
-							}}
-							onFocus={() => handleMouseEnter(index)}
-							onBlur={() => handleMouseLeave(index)}
-							onMouseEnter={() => handleMouseEnter(index)}
-							onMouseLeave={() => handleMouseLeave(index)}
-							style={{
-								cursor: "pointer",
-								pointerEvents: previewVisible ? "none" : "auto",
+								if (e.key === "Enter" || e.key === " ") handleOpen(e, index);
 							}}>
 							<div className="cell cell--title">
 								<div className="cell__title-wrap">
@@ -291,7 +99,6 @@ const MenuToGrid = ({
 											<div
 												key={idx}
 												className="cell__img"
-												data-flip-id={`${gallery.slug}-img-${idx}`}
 												style={{
 													backgroundImage: previewUrl
 														? `url(${previewUrl})`
@@ -343,7 +150,7 @@ const MenuToGrid = ({
 				})}
 			</div>
 
-			<div className="preview">
+			<div className={combineClasses("preview", isOpen && "preview--active")}>
 				<button
 					className="preview__close"
 					aria-label="Close preview"
@@ -364,11 +171,9 @@ const MenuToGrid = ({
 									livePhotoCounts[gallery.slug],
 								),
 							}}
-							previewCount={ROW_PREVIEW_COUNT}
 							index={index}
-							isActive={activeGalleryIndex === index}
+							isActive={activeIndex === index}
 							onClose={handleClose}
-							ref={(el) => (previewRefs.current[index] = el)}
 						/>
 					))}
 				</div>

@@ -82,8 +82,6 @@ const RouteTransition = ({
 		document.documentElement.classList.remove("oh");
 		document.body.style.overflowY = "";
 		document.body.style.overflowX = "";
-		document.querySelector(".preview")?.classList.remove("preview--active");
-		document.querySelector(".preview__close")?.classList.remove("preview__close--show");
 	}, [location.key]);
 
 	// Handle delayed navigation start event

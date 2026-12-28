@@ -5,7 +5,7 @@ A minimal, Scandinavian-style portfolio website showcasing makeup artistry work.
 ## ✨ Features
 
 - **Minimal Design**: Black and white Scandinavian aesthetic
-- **MenuToGrid Animation**: Smooth GSAP-powered transitions from rows to grid
+- **MenuToGrid Animation**: Smooth CSS transitions from rows to grid
 - **Cloudinary Integration**: Optimized image delivery
 - **Easy CV Updates**: JSON-based resume system - no coding required
 - **Fully Responsive**: Beautiful on all devices
