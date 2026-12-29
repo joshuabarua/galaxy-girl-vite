@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import emailjs from "@emailjs/browser";
 import { useFadeUpStagger } from "../../hooks/useFadeUpStagger";
 

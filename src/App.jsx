@@ -24,8 +24,6 @@ function RouteScrollGuard() {
 			document.documentElement.style.overflowY = 'auto';
 			document.documentElement.style.overflowX = 'hidden';
 			document.documentElement.style.height = 'auto';
-			document.querySelector('.preview')?.classList.remove('preview--active');
-			document.querySelector('.preview__close')?.classList.remove('preview__close--show');
 		};
 
 		unlock();
